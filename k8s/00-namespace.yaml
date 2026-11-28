@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: joanvector
+  labels:
+    app.kubernetes.io/name: joanvector
+    app.kubernetes.io/part-of: ai-cybersecurity-guardrail

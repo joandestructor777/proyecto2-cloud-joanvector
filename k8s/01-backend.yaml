@@ -1,0 +1,83 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: joanvector
+data:
+  SERVER_HOST: "0.0.0.0"
+  SERVER_PORT: "8000"
+  DATABASE_URL: "sqlite:///./guardrail_local.db"
+  DEFAULT_RISK_THRESHOLD: "40"
+  CRITICAL_RISK_THRESHOLD: "70"
+  BLOCK_ON_CRITICAL: "true"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: joanvector-backend
+  namespace: joanvector
+  labels:
+    app: joanvector-backend
+    tier: api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: joanvector-backend
+  template:
+    metadata:
+      labels:
+        app: joanvector-backend
+        tier: api
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "8000"
+    spec:
+      containers:
+      - name: backend
+        image: joanvector-backend:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+          name: http
+        envFrom:
+        - configMapRef:
+            name: backend-config
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+  namespace: joanvector
+  labels:
+    app: joanvector-backend
+spec:
+  type: NodePort
+  selector:
+    app: joanvector-backend
+  ports:
+  - port: 8000
+    targetPort: 8000
+    nodePort: 30800
+    protocol: TCP
+    name: http

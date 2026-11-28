@@ -1,9 +1,16 @@
 import random
+import time
 from sqlalchemy.orm import Session
 from app.models.rule import SecurityRule
 from app.core.security_engine import SecurityEngine
 from app.services.audit_service import AuditService
 from app.schemas.assistant_schema import AssistantChatResponse, SecurityInspectionResult
+from app.core.metrics import (
+    INSPECTION_DURATION,
+    THREAT_SCORE_HISTOGRAM,
+    BLOCKED_TOTAL,
+    THREATS_TOTAL
+)
 
 SAFE_KNOWLEDGE_BASE = [
     {
@@ -47,7 +54,23 @@ class AssistantService:
         client_ip: str = "127.0.0.1"
     ) -> AssistantChatResponse:
         active_rules = db.query(SecurityRule).filter(SecurityRule.is_active == True).all()
+        t0 = time.perf_counter()
         security_eval: SecurityInspectionResult = SecurityEngine.inspect(prompt, active_rules)
+        inspection_time = time.perf_counter() - t0
+
+        try:
+            INSPECTION_DURATION.observe(inspection_time)
+            THREAT_SCORE_HISTOGRAM.observe(security_eval.risk_score / 100.0)
+            if security_eval.blocked:
+                BLOCKED_TOTAL.inc()
+            for rule_match in security_eval.triggered_rules:
+                THREATS_TOTAL.labels(
+                    category=rule_match.category,
+                    severity=rule_match.severity,
+                    action=rule_match.action
+                ).inc()
+        except Exception:
+            pass
 
         if security_eval.blocked:
             action_taken = "BLOCKED"

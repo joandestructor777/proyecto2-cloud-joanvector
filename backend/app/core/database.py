@@ -8,16 +8,18 @@ logger = logging.getLogger("uvicorn.error")
 Base = declarative_base()
 
 def get_engine():
-    pg_url = settings.get_database_url()
+    db_url = settings.get_database_url()
+    if db_url.startswith("sqlite"):
+        logger.info(f"[DB] Modo SQLite activo: {db_url}")
+        return create_engine(db_url, connect_args={"check_same_thread": False})
+    
     try:
-        engine = create_engine(pg_url, pool_pre_ping=True)
+        engine = create_engine(db_url, pool_pre_ping=True)
         with engine.connect() as conn:
             logger.info(f"[DB] Conexión exitosa a PostgreSQL: {settings.POSTGRES_SERVER}:{settings.POSTGRES_PORT}/{settings.POSTGRES_DB}")
         return engine
     except Exception as e:
-        logger.warning(
-            f"[DB] Conexión a PostgreSQL no disponible ({e}). Activando base de datos SQLite local ('guardrail_local.db')."
-        )
+        logger.warning(f"[DB] Error conectando a PostgreSQL ({e}). Activando SQLite local.")
         sqlite_url = "sqlite:///./guardrail_local.db"
         return create_engine(sqlite_url, connect_args={"check_same_thread": False})
 
@@ -46,8 +48,15 @@ def init_db():
                 rule = SecurityRule(**item)
                 db.add(rule)
             db.commit()
+            rule_count = len(SEED_RULES)
+        
+        try:
+            from app.core.metrics import ACTIVE_RULES_GAUGE
+            active_count = db.query(SecurityRule).filter(SecurityRule.is_active == True).count()
+            ACTIVE_RULES_GAUGE.set(active_count)
+        except Exception:
+            pass
     except Exception as e:
         logger.error(f"[DB Error]: {e}")
-        db.rollback()
     finally:
         db.close()

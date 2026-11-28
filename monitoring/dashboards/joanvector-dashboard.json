@@ -1,0 +1,349 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "ESTADO DE SALUD DEL CLÚSTER Y DEL GATEWAY DE CIBERSEGURIDAD",
+      "type": "row"
+    },
+    {
+      "id": 10,
+      "gridPos": { "h": 5, "w": 5, "x": 0, "y": 1 },
+      "type": "stat",
+      "title": "Salud del Pod / Servicio (K8s)",
+      "description": "Estado de vida del contenedor/pod inspeccionado por la sonda de Prometheus. Cambia a rojo (CAÍDO / DOWN) si el backend se apaga.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": { "text": "ONLINE (UP)", "color": "green" },
+                "0": { "text": "CAÍDO (DOWN)", "color": "red" }
+              }
+            }
+          ]
+        }
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "values": false }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "up{job=\"joanvector-backend\"} or vector(0)",
+          "legendFormat": "Estado Pod",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "gridPos": { "h": 5, "w": 5, "x": 5, "y": 1 },
+      "type": "stat",
+      "title": "Total Solicitudes Procesadas",
+      "description": "Muestra el volumen acumulado de peticiones recibidas por el gateway perimetral JoanVector (HTTP 200, 403, 422, etc.).",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null },
+              { "color": "green", "value": 5 }
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "values": false }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "sum(joanvector_requests_total) or vector(0)",
+          "legendFormat": "Peticiones Totales",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "gridPos": { "h": 5, "w": 5, "x": 10, "y": 1 },
+      "type": "stat",
+      "title": "Ataques Mitigados y Bloqueados (403)",
+      "description": "Contabiliza las amenazas de alto riesgo neutralizadas inmediatamente con HTTP 403 Forbidden antes de llegar al modelo de IA.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 },
+              { "color": "red", "value": 3 }
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "values": false }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "sum(joanvector_mitigations_blocked_total) or vector(0)",
+          "legendFormat": "Ataques Bloqueados",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "gridPos": { "h": 5, "w": 4, "x": 15, "y": 1 },
+      "type": "stat",
+      "title": "Políticas Activas",
+      "description": "Indica el número total de reglas y patrones regex vigentes en la base de datos de ciberseguridad.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "purple", "value": null }
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "values": false }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "joanvector_active_rules_total or vector(17)",
+          "legendFormat": "Reglas Activas",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "gridPos": { "h": 5, "w": 5, "x": 19, "y": 1 },
+      "type": "stat",
+      "title": "Auditorías Forenses SOC",
+      "description": "Total de interacciones analizadas y grabadas de forma inmutable en la bitácora con IP, prompt y veredicto.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "yellow", "value": null },
+              { "color": "teal", "value": 5 }
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "values": false }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "sum(joanvector_forensic_audits_total) or vector(0)",
+          "legendFormat": "Logs Registrados",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 6 },
+      "id": 101,
+      "title": "MONITOREO DE TRÁFICO, CAÍDAS Y AMENAZAS EN TIEMPO REAL",
+      "type": "row"
+    },
+    {
+      "id": 5,
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 7 },
+      "type": "timeseries",
+      "title": "Flujo de Solicitudes por Endpoint y Código HTTP",
+      "description": "Muestra las solicitudes en el tiempo discriminando entre tráfico legítimo (200 OK) e intentos no autorizados bloqueados (403 Forbidden). Si el servicio cae, la línea se desploma a cero.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "fillOpacity": 25,
+            "lineWidth": 2
+          },
+          "unit": "reqps"
+        }
+      },
+      "options": {
+        "tooltip": { "mode": "multi" },
+        "legend": { "displayMode": "table", "placement": "bottom" }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "sum(rate(joanvector_requests_total[1m])) by (endpoint, status)",
+          "legendFormat": "{{endpoint}} (HTTP {{status}})",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 7 },
+      "type": "barchart",
+      "title": "Amenazas Detectadas por Categoría y Severidad (OWASP LLM)",
+      "description": "Clasificación de amenazas neutralizadas según la taxonomía oficial de OWASP: Prompt Injection, System Leak, SQLi y Credential Harvesting.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "short"
+        }
+      },
+      "options": {
+        "xTickLabelRotation": 0,
+        "showValue": "always",
+        "stacking": "normal",
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "sum(joanvector_threats_detected_total) by (category, severity)",
+          "legendFormat": "{{category}} [{{severity}}]",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 15 },
+      "id": 102,
+      "title": "TELEMETRÍA DE RENDIMIENTO Y SCORING HEURÍSTICO",
+      "type": "row"
+    },
+    {
+      "id": 7,
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 16 },
+      "type": "timeseries",
+      "title": "Latencia del Motor de Inspección Heurística (P95 / P50)",
+      "description": "Latencia en milisegundos tomada por el algoritmo de desofuscación y matching regex para evaluar cada prompt.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "fillOpacity": 15,
+            "lineWidth": 2
+          },
+          "unit": "ms"
+        }
+      },
+      "options": {
+        "tooltip": { "mode": "multi" },
+        "legend": { "displayMode": "table", "placement": "bottom" }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "histogram_quantile(0.95, sum(rate(joanvector_inspection_duration_seconds_bucket[2m])) by (le)) * 1000",
+          "legendFormat": "Percentil 95 (P95 Latencia ms)",
+          "refId": "A"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "histogram_quantile(0.50, sum(rate(joanvector_inspection_duration_seconds_bucket[2m])) by (le)) * 1000",
+          "legendFormat": "Percentil 50 (Mediana Latencia ms)",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 16 },
+      "type": "gauge",
+      "title": "Puntaje de Riesgo Promedio Evaluado (Risk Score Ratio)",
+      "description": "Representa el porcentaje de riesgo del tráfico analizado. Puntajes mayores a 70% provocan corte inmediato de la conexión.",
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 100,
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": 0 },
+              { "color": "yellow", "value": 40 },
+              { "color": "red", "value": 70 }
+            ]
+          }
+        }
+      },
+      "options": {
+        "showThresholdLabels": true,
+        "showThresholdMarkers": true
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "(sum(rate(joanvector_threat_score_ratio_sum[2m])) / sum(rate(joanvector_threat_score_ratio_count[2m]))) * 100 or vector(0)",
+          "legendFormat": "Riesgo Promedio %",
+          "refId": "A"
+        }
+      ]
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": ["joanvector", "cybersecurity", "ai-guardrail", "kubernetes"],
+  "templating": { "list": [] },
+  "time": { "from": "now-15m", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "JoanVector - AI Security Guardrail & Perimeter Threat Metrics",
+  "uid": "joanvector-soc-metrics",
+  "version": 2
+}

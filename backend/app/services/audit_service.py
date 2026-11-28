@@ -37,6 +37,11 @@ class AuditService:
         db.add(log_entry)
         db.commit()
         db.refresh(log_entry)
+        try:
+            from app.core.metrics import AUDIT_LOGS_TOTAL
+            AUDIT_LOGS_TOTAL.inc()
+        except Exception:
+            pass
         return log_entry
 
     @staticmethod
